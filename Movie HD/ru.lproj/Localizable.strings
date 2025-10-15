@@ -1,0 +1,22 @@
+/* 
+  Localizable.strings
+  Movie HD
+
+  Created by Зверик Борис Станиславович on 31.03.2025.
+  
+*/
+
+/* "Movie HD -> Auth-> PinpadViewModel -> codeTitle" */
+"Придумайте 5-значный пин-код" = "Придумайте 5-значный пин-код";
+
+/* "Movie HD -> Auth-> PinpadViewModel -> codeTitle" */
+"Ввидите 5-значной пин-код" = "Ввидите 5-значной пин-код";
+
+/* "Movie HD -> Auth-> PinpadViewModel -> codeTitle" */
+"Повторите 5-значный пин-код" = "Повторите 5-значный пин-код";
+
+/* "Movie HD -> Auth-> PinpadViewModel -> errorMessage" */
+"Ошибка аутентификации" = "Ошибка аутентификации";
+
+/* "Movie HD -> Auth-> PinpadViewModel -> errorMessage" */
+"Пин-код не совпадает" = "Пин-код не совпадает";
