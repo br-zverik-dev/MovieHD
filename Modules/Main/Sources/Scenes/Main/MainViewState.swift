@@ -4,6 +4,9 @@
 //
 //  Created by Зверик Борис Станиславович on 28.02.2025.
 //
+
+import Core
+import DesignKit
 import Foundation
 
 final class MainViewState: MainViewStateInput {

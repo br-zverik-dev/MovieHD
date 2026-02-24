@@ -5,6 +5,8 @@
 //  Created by Зверик Борис Станиславович on 27.01.2025.
 //
 
+import Core
+import HTTP
 import Foundation
 /// collects widget with payload.
 /// - Parameter id: A uuid  identifiable object.

@@ -5,6 +5,8 @@
 //  Created by Зверик Борис Станиславович on 01.04.2025.
 //
 
+import Core
+import HTTP
 import SwiftUI
 
 @MainActor

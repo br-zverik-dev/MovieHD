@@ -5,6 +5,7 @@
 //  Created by Boris Zverik on 08.06.2023.
 //
 
+import Security
 import Foundation
 
 public enum HTTPSecurity {
@@ -17,7 +18,7 @@ public enum HTTPSecurity {
     /// Returns the conformance classes for security option.
     ///
     /// - Returns: `HTTPSecurityProtocol`
-    internal func getService() -> HTTPSecurityService {
+    public func getService() -> HTTPSecurityService {
         switch self {
         case .acceptSelfSigned:
             return SelfSignedCertsSecurity()

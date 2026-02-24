@@ -5,12 +5,17 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
+import Core
+import Main
+import Profile
+import Auth
+import Details
 import SwiftUI
 
 @MainActor
 final class DependencyContainer {
     let factory = NavigationControllerFactory()
-    let transitions = [FadeTransition()]
+    let transitions: [Transitionable] = .fade
     lazy var delegate = factory.makeTransitionDelegate(transitions)
     lazy var navigationController = factory.makeNavigationController(delegate: self.delegate)
 

@@ -5,18 +5,20 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Core
 import SwiftUI
 import Combine
+import DesignKit
 
 @MainActor
-final class AuthCoordinator: Routing {
+final public class AuthCoordinator: Routing {
     
-    weak var parent: (any Coordinator)?
-    var childCoordinators: [any Coordinator] = []
-    let navigationController: UINavigationController
-    let startRoute: AuthRoute
+    public weak var parent: (any Coordinator)?
+    public var childCoordinators: [any Coordinator] = []
+    public let navigationController: UINavigationController
+    public let startRoute: AuthRoute
     
-    init(
+    public init(
         parent: Coordinator?,
         navigationController: NavigationController,
         startRoute: AuthRoute = .pinpad
@@ -26,7 +28,7 @@ final class AuthCoordinator: Routing {
         self.startRoute = startRoute
     }
     
-    func handle(_ action: CoordinatorAction) {
+    public func handle(_ action: CoordinatorAction) {
         switch action {
         case AuthAction.didLoading:
             show(route: .loader)

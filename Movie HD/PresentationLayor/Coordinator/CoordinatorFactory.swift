@@ -5,7 +5,11 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
-import SwiftUI
+import Core
+import Main
+import Auth
+import Profile
+import Details
 
 @MainActor
 protocol CoordinatorFactory {

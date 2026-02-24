@@ -5,7 +5,9 @@
 //  Created by Зверик Борис Станиславович on 02.04.2025.
 //
 
+import Core
 import SwiftUI
+import DesignKit
 import SwiftData
 
 struct AsyncContent<Reduce: MainViewReduceInput>: View {
@@ -15,7 +17,7 @@ struct AsyncContent<Reduce: MainViewReduceInput>: View {
     let prefetchAction: (Int) async -> Void
     var body: some View {
         ForEach(movies) { movie in
-            AsyncImage(url: movie.poster) { image in
+            DesignKit.AsyncImage(url: movie.poster) { image in
                 image
                     .resizable()
                     .modelContainer(for: CacheImage.self)

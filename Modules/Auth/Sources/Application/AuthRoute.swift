@@ -5,14 +5,15 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Core
 import Foundation
 
-enum AuthRoute: StackNavigationRoute {
+public enum AuthRoute: StackNavigationRoute {
     case auth
     case pinpad
     case loader
     
-    var action: TransitionAction {
+    public var action: TransitionAction {
         return .push(animated: true)
     }
 }

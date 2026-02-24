@@ -5,14 +5,11 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Cerber
 import SwiftUI
 import LocalAuthentication
 
-enum BiometryType {
-    case none
-    case touchID
-    case faceID
-    
+extension Cerber.BiometryType {
     @ViewBuilder
     var image: some View {
         switch self {
@@ -25,7 +22,7 @@ enum BiometryType {
         }
     }
     
-    static var type: BiometryType {
+    static var type: Cerber.BiometryType {
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return .none }
         switch context.biometryType {

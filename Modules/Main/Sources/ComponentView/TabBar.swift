@@ -4,6 +4,8 @@
 //
 //  Created by Зверик Борис Станиславович on 26.03.2025.
 //
+
+import Core
 import SwiftUI
 
 struct TabBar: View {

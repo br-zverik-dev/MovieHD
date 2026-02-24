@@ -5,15 +5,17 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Core
 import SwiftUI
 
-final class ProfileCoordinator: Routing {
-    weak var parent: (any Coordinator)?
-    var childCoordinators: [any Coordinator] = []
-    let navigationController: UINavigationController
-    let startRoute: ProfileRoute
+final
+public class ProfileCoordinator: Routing {
+    public weak var parent: (any Coordinator)?
+    public var childCoordinators: [any Coordinator] = []
+    public let navigationController: UINavigationController
+    public let startRoute: ProfileRoute
     
-    init(
+    public init(
         parent: Coordinator?,
         navigationController: NavigationController,
         startRoute: ProfileRoute = .profile
@@ -23,7 +25,7 @@ final class ProfileCoordinator: Routing {
         self.startRoute = startRoute
     }
     
-    func handle(_ action: CoordinatorAction) {}
+    public func handle(_ action: CoordinatorAction) {}
 }
 
 extension ProfileCoordinator: RouterViewFactory {

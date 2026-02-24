@@ -5,6 +5,7 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
+import Core
 import Foundation
 
 enum MainAction: CoordinatorAction {

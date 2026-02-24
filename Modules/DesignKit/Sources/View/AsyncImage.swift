@@ -5,13 +5,17 @@
 //  Created by Зверик Борис Станиславович on 07.01.2025.
 //
 
+import Core
 import SwiftUI
 
 public struct AsyncImage<Content>: View where Content: View {
     @StateObject fileprivate var loader: ImageLoader
-    @ViewBuilder private var content: (AsyncImagePhase) -> Content
+    @ViewBuilder private var content: (Core.AsyncImagePhase) -> Content
 
-    fileprivate init(url: String?, @ViewBuilder content: @escaping (AsyncImagePhase) -> Content) {
+    fileprivate init(
+        url: String?,
+        @ViewBuilder content: @escaping (Core.AsyncImagePhase) -> Content
+    ) {
         _loader = .init(wrappedValue: ImageLoader(url: url, cacheManager: ImageCacheManager.shared))
         self.content = content
     }

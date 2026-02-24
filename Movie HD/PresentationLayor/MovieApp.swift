@@ -40,7 +40,6 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
         else {
             return
         }
-
         dependencyContainer.appCoordinator?.handle(deepLink, with: params)
     }
 }

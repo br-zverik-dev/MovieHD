@@ -5,7 +5,10 @@
 //  Created by Зверик Борис Станиславович on 08.01.2025.
 //
 
+import Core
+import HTTP
 import Combine
+import DesignKit
 
 protocol MainViewModelOutput: Actor {
     func featchData() async throws

@@ -5,11 +5,12 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Core
 import Foundation
 
-enum ProfileRoute: StackNavigationRoute {
+public enum ProfileRoute: StackNavigationRoute {
     case profile
-    var action: TransitionAction {
+    public var action: TransitionAction {
         return .present(animated: true, modalPresentationStyle: .fullScreen, delegate: nil, completion: nil)
     }
 }
