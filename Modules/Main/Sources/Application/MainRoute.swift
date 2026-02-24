@@ -5,14 +5,15 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
+import Core
 import Foundation
 
-enum MainRoute: StackNavigationRoute {
+public enum MainRoute: StackNavigationRoute {
     case main
     case movie(id: Int)
     case profile
     
-    var action: TransitionAction {
+    public var action: TransitionAction {
         return .push(animated: true)
     }
 }

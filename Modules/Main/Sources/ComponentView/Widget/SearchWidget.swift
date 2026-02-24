@@ -5,6 +5,8 @@
 //  Created by Зверик Борис Станиславович on 05.04.2025.
 //
 
+import Core
+import HTTP
 import SwiftUI
 
 struct SearchWidget<Reduce: MainViewReduceInput>: View {

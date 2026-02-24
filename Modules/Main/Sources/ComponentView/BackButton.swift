@@ -5,7 +5,9 @@
 //  Created by Зверик Борис Станиславович on 24.02.2025.
 //
 
+import Common
 import SwiftUI
+import DesignKit
 
 struct BackButton: View {
     @Binding var widgetType: WidgetType
@@ -19,7 +21,7 @@ struct BackButton: View {
                 ZStack {
                     Circle()
                         .fill(.secondary.opacity(0.1))
-                    Image(systemName: MovieContent.Icon.chevron)
+                    Image(systemName: Icon.chevron)
                         .font(.caption2)
                         .foregroundColor(.primary)
                         .padding(10)

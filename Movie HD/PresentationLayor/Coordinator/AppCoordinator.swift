@@ -5,8 +5,10 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
-import SwiftUI
+import Auth
+import Core
 import UIKit
+import SwiftUI
 
 final class AppCoordinator: RootCoordinator {
     private let factory: CoordinatorFactory

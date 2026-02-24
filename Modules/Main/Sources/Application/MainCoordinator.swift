@@ -5,17 +5,21 @@
 //  Created by Зверик Борис Станиславович on 29.03.2025.
 //
 
+import Core
+import HTTP
 import SwiftUI
+import Details
 
-final class MainCoordinator: Routing {
-    weak var parent: (any Coordinator)?
-    var childCoordinators: [any Coordinator] = []
-    let navigationController: UINavigationController
-    let startRoute: MainRoute
-    let widgetType: WidgetType
-    let language: ListRoute.Language
+final
+public class MainCoordinator: Routing {
+    public weak var parent: (any Coordinator)?
+    public var childCoordinators: [any Coordinator] = []
+    public let navigationController: UINavigationController
+    public let startRoute: MainRoute
+    public let widgetType: WidgetType
+    public let language: ListRoute.Language
     
-    init(
+    public init(
         parent: Coordinator?,
         navigationController: NavigationController,
         startRoute: MainRoute = .main,
@@ -29,7 +33,7 @@ final class MainCoordinator: Routing {
         self.language = language
     }
     
-    func handle(_ action: CoordinatorAction) {
+    public func handle(_ action: CoordinatorAction) {
         switch action {
         case let MainAction.didTapedMovie(id):
             show(route: .movie(id: id))
@@ -43,7 +47,9 @@ final class MainCoordinator: Routing {
 
 extension MainCoordinator: RouterViewFactory {
     @ViewBuilder
-    public func view(for route: MainRoute) -> some View {
+    public func view(
+        for route: MainRoute
+    ) -> some View {
         switch route {
         case .main:
             MainAssembly.makeView(language: language, widget: widgetType, routing: self)

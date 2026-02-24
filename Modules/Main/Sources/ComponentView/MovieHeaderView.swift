@@ -5,6 +5,7 @@
 //  Created by Зверик Борис Станиславович on 07.03.2025.
 //
 
+import Core
 import SwiftUI
 
 struct HeaderContent<Reducer: MainViewReduceInput, Content: View>: View where Reducer: Sendable {

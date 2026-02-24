@@ -5,6 +5,7 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Cerber
 import Combine
 import Foundation
 import LocalAuthentication
@@ -22,7 +23,8 @@ final class PinpadViewModel: PinpadViewModelProtocol {
     @Published var secretCode: String = ""
     let worker: AutchApi
     var isBiometryEnabled: Bool
-
+    
+    private let cerber = Cerber.Security.shared
     private let кPrompt = "NSFaceIDUsageDescription"
     private var cancellables: Set<AnyCancellable> = []
     private let coordinator: AuthCoordinator
@@ -30,7 +32,7 @@ final class PinpadViewModel: PinpadViewModelProtocol {
     init(worker: AutchApi, coordinator: AuthCoordinator) {
         self.worker = worker
         self.coordinator = coordinator
-        secretCode = Security.shared.savedPassword ?? ""
+        secretCode = cerber.savedPassword ?? ""
         isBiometryEnabled = Security.shared.biometricAuthAvailable
         biometricAuthentication()
     }
@@ -43,20 +45,20 @@ final class PinpadViewModel: PinpadViewModelProtocol {
     
     func biometricAuthentication() {
         guard isBiometryEnabled else { return }
-        Security.shared.biometricAuth(with: кPrompt) { [weak self] success, error in
+        cerber.biometricAuth(with: кPrompt) { [weak self] success, error in
             guard success else { return }
             self?.featchAuth()
         }
     }
         
     func cleanIndentity() throws {
-        try Security.shared.removeIndentity()
+        try cerber.removeIndentity()
         secretCode.removeAll()
     }
     
     func pincodeAuthentication(pincode: String) {
         savePinPassword(pincode: pincode)
-        Security.shared.biometricAuth(with: кPrompt) { [weak self] success, error in
+        cerber.biometricAuth(with: кPrompt) { [weak self] success, error in
             self?.featchAuth()
         }
     }
@@ -64,8 +66,8 @@ final class PinpadViewModel: PinpadViewModelProtocol {
 
 private extension PinpadViewModel {
     func featchAuth() {
-        if let userId = Security.shared.savedUser, userId.isEmpty, userId != "" {
-           try? Security.shared.save(userId: UUID().uuidString)
+        if let userId = cerber.savedUser, userId.isEmpty, userId != "" {
+            try? cerber.save(userId: UUID().uuidString)
         }
         worker.loadAuth(userId: Security.shared.savedUser)
             .handleEvents(receiveSubscription: { [weak self] _ in
@@ -81,7 +83,7 @@ private extension PinpadViewModel {
     }
     
     func savePinPassword(pincode password: String) {
-        guard !Security.shared.isPasswordCorrect(password) else { return }
-        try? Security.shared.save(forPassword: password)
+        guard !cerber.isPasswordCorrect(password) else { return }
+        try? cerber.save(forPassword: password)
     }
 }

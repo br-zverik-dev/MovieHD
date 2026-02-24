@@ -5,7 +5,9 @@
 //  Created by Зверик Борис Станиславович on 26.03.2025.
 //
 
+import Core
 import SwiftUI
+import DesignKit
 
 fileprivate enum Constants {
     static let headerHeight: CGFloat = 60
@@ -117,7 +119,7 @@ struct MainView<
                     Button {
                         reducer.send(.openProfile)
                     } label: {
-                        Image(MovieContent.Icon.avatar)
+                        Image(Icon.avatar)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                             .frame(width: Constants.avatarSize, height: Constants.avatarSize)

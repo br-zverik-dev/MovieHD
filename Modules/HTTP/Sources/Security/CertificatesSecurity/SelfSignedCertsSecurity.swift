@@ -5,6 +5,7 @@
 //  Created by Boris Zverik on 08.06.2023.
 //
 
+import Security
 import Foundation
 
 /// You can use the following security options to auto-accept any self-signed

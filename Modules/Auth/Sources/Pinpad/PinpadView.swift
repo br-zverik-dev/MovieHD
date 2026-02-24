@@ -5,6 +5,9 @@
 //  Created by Зверик Борис Станиславович on 31.03.2025.
 //
 
+import Core
+import Cerber
+import Common
 import SwiftUI
 
 private enum Constants {
@@ -32,8 +35,8 @@ struct PinpadView<ViewModel: PinpadViewModelProtocol>: View {
     init(viewModel: ViewModel) {
         self.viewModel = viewModel
         self.statusTitle = viewModel.secretCode.isEmpty
-        ? MovieContent.creatNumbersTitle
-        : MovieContent.inputNumbersTitle
+        ? Common.CommonContent.creatNumbersTitle
+        : Common.CommonContent.inputNumbersTitle
     }
     
     var body: some View {
@@ -53,7 +56,7 @@ struct PinpadView<ViewModel: PinpadViewModelProtocol>: View {
                 }
             }
             
-            Text(MovieContent.errorPincodeMessage)
+            Text(Common.CommonContent.errorPincodeMessage)
                 .font(Constants.font)
                 .foregroundStyle(Color.red)
                 .opacity(isFailureAuth ? 1 : 0)
@@ -126,7 +129,7 @@ struct PinpadView<ViewModel: PinpadViewModelProtocol>: View {
             if viewModel.secretCode.isEmpty && pincode.count == 5 {
                 viewModel.secretCode = pincode
                 pincode.removeAll()
-                statusTitle = MovieContent.confirmNumbersTitle
+                statusTitle = Common.CommonContent.confirmNumbersTitle
             }
             
             if pincode.count == viewModel.secretCode.count {

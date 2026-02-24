@@ -4,9 +4,12 @@
 //
 //  Created by Зверик Борис Станиславович on 26.03.2025.
 //
+
+import Core
+import HTTP
 import SwiftUI
 
-extension SearchRoute.Module {
+public extension SearchRoute.Module {
     var color: Color {
         switch self {
         case .collection: .blue

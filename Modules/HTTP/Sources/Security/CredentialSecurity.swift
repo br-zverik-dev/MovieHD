@@ -5,6 +5,7 @@
 //  Created by Boris Zverik on 08.06.2023.
 //
 
+import Security
 import Foundation
 
 // MARK: - HTTPSecurity Protocol
