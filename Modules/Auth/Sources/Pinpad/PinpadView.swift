@@ -1,8 +1,8 @@
 //
-//  PinpadView.swift
+//  PinPadView.swift
 //  Movie HD
 //
-//  Created by Зверик Борис Станиславович on 31.03.2025.
+//  Created by Зверик Борис Станиславович on 26.02.2026.
 //
 
 import Core
@@ -10,33 +10,23 @@ import Cerber
 import Common
 import SwiftUI
 
-private enum Constants {
-    static let appName: String = "Movie HD"
-    static let pinSize: CGSize = .init(width: 8, height: 8)
-    static let icon: CGSize = .init(width: 88, height: 88)
-    static let spacing: CGFloat = 16
-    static let padding: CGFloat = 16
-    static let font = Font.custom("SBSansText-Regular", size: 16)
-    static let deleteImage: String = "delete.left"
-    static let highlightCodeColor: Color = .init(red: 254/255, green: 88/255, blue: 0/255)
-    static let defaultCodeColor: Color = .init(red: 220/255, green: 220/255, blue: 220/255)
-    static let errorCodeColor: Color = .init(red: 219/255, green: 0/255, blue: 0/255)
-}
-
-struct PinpadView<ViewModel: PinpadViewModelProtocol>: View {
-    @ObservedObject var viewModel: ViewModel
+struct PinPadView: View {
+    @StateObject private var state: PinPadViewState
+    private let reducer: PinPadReducer
     
-    let numberPad = NumberPad()
-    @State var statusTitle: String
-    @State var shakeOffset: CGFloat = 0
-    @State var pincode: String = ""
-    @State var isFailureAuth: Bool = false
+    private let numberPad = NumberPad()
+    @State private var statusTitle: String
+    @State private var shakeOffset: CGFloat = 0
+    @State private var pincode: String = ""
+    @State private var isFailureAuth: Bool = false
+    @State private var isSuccessAuth: Bool = false
+    @State private var successScale: CGFloat = 1.0
+    @State private var successOffset: CGFloat = 0
     
-    init(viewModel: ViewModel) {
-        self.viewModel = viewModel
-        self.statusTitle = viewModel.secretCode.isEmpty
-        ? Common.CommonContent.creatNumbersTitle
-        : Common.CommonContent.inputNumbersTitle
+    init(state: PinPadViewState, reducer: PinPadReducer) {
+        self._state = StateObject(wrappedValue: state)
+        self.reducer = reducer
+        self.statusTitle = state.pinState.mode.title
     }
     
     var body: some View {
@@ -44,111 +34,160 @@ struct PinpadView<ViewModel: PinpadViewModelProtocol>: View {
             Spacer()
             
             Text(statusTitle)
-                .font(Constants.font)
+                .font(PinPadConstants.font)
                 .tint(.secondary)
                 .padding()
-
-            HStack(spacing: 12) {
+            
+            HStack(spacing: PinPadConstants.padding) {
                 ForEach(0..<5, id: \.self) { index in
-                    Circle()
-                        .frame(width: Constants.pinSize.width, height: Constants.pinSize.height)
-                        .foregroundColor(foregroundPinColor(for: index))
+                    indicatorView
+                        .foregroundColor(color(for: index))
+                        .scaleEffect(successScale)
+                        .offset(x: successOffset(for: index))
                 }
             }
             
-            Text(Common.CommonContent.errorPincodeMessage)
-                .font(Constants.font)
+            Text(CommonContent.errorPincodeMessage)
+                .font(PinPadConstants.font)
                 .foregroundStyle(Color.red)
                 .opacity(isFailureAuth ? 1 : 0)
                 .padding()
             
-            VStack(spacing: 0) {
-                ForEach(numberPad.values, id: \.self) { rowIndex in
-                    HStack(spacing: Constants.spacing) {
-                        ForEach(rowIndex, id: \.self) { item in
-                            Button {
-                                Task { await handleButtonPressed(item: item) }
-                            } label: {
-                                switch item {
-                                case RelatedButton.biometric.rawValue:
-                                    BiometryType.type.image
-                                        .font(.title3)
-                                        .frame(width: Constants.icon.width, height: Constants.icon.height)
-                                        .padding(Constants.padding)
-                                    
-                                case RelatedButton.backspace.rawValue:
-                                    Image(systemName: Constants.deleteImage)
-                                        .font(.title3)
-                                        .frame(width: Constants.icon.width, height: Constants.icon.height)
-                                        .padding(Constants.padding)
-                                    
-                                default:
-                                    Text(item)
-                                        .font(.largeTitle)
-                                        .frame(width: Constants.icon.width, height: Constants.icon.height)
-                                        .padding(Constants.padding)
-                                }
-                            }
-                            .tint(.primary)
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, Constants.padding)
+            NumberPadView(
+                numberPad: numberPad,
+                action: handleButtonPressed(_:)
+            )
             .offset(x: shakeOffset)
             .animation(.linear, value: shakeOffset)
+            .opacity(isSuccessAuth ? 0.5 : 1)
+            .disabled(isSuccessAuth)
             
             Spacer()
         }
-    }
-    
-    func foregroundPinColor(for item: Int) -> Color {
-        switch isFailureAuth {
-        case true:
-            return Constants.errorCodeColor
-        case false:
-            return (0..<pincode.count).contains(item)
-            ? Constants.highlightCodeColor
-            : Constants.defaultCodeColor
+        .onAppear {
+            reducer.send(.didAppear)
+        }
+        .onChange(of: state.pinState.mode) { oldValue, newValue in
+            statusTitle = newValue.title
+        }
+        .onChange(of: state.pageState) { oldValue, newValue in
+            if case .error = newValue {
+                Task { await showAuthenticateError() }
+            } else if case .success = newValue {
+                Task { await showSuccessAnimation() }
+            }
+        }
+        .onChange(of: state.pinState.currentPin) { oldValue, newValue in
+            if isFailureAuth && !newValue.isEmpty {
+                isFailureAuth = false
+            }
         }
     }
+}
+
+private extension PinPadView {
+    @ViewBuilder
+    var indicatorView: some View {
+        Circle()
+            .frame(width: PinPadConstants.pinSize.width, height: PinPadConstants.pinSize.height)
+            .animation(
+                isSuccessAuth
+                ? .spring(response: 0.6, dampingFraction: 0.7, blendDuration: 0.3)
+                : .default,
+                value: successScale
+            )
+            .animation(
+                isSuccessAuth
+                ? .easeInOut(duration: 0.5)
+                : .default,
+                value: successOffset
+            )
+    }
     
-    func handleButtonPressed(item numberPadItem: String) async {
-        switch numberPadItem {
+    func handleButtonPressed(
+        _ code: String
+    ) async {
+        guard !isSuccessAuth else { return }
+        switch code {
         case RelatedButton.biometric.rawValue:
-            viewModel.biometricAuthentication()
+            reducer.send(.biometricAuth)
             
         case RelatedButton.backspace.rawValue:
-            guard !pincode.isEmpty else { return }
-            pincode.removeLast()
+            guard !state.pinState.currentPin.isEmpty else { return }
+            reducer.send(.backspace)
             
         default:
-            guard pincode.count <= 5 else { return }
-            pincode.append(numberPadItem)
-            if isFailureAuth { isFailureAuth.toggle() }
-            if viewModel.secretCode.isEmpty && pincode.count == 5 {
-                viewModel.secretCode = pincode
-                pincode.removeAll()
-                statusTitle = Common.CommonContent.confirmNumbersTitle
-            }
-            
-            if pincode.count == viewModel.secretCode.count {
-                if pincode == viewModel.secretCode {
-                    viewModel.pincodeAuthentication(pincode: pincode)
-                } else {
-                    try? await showAuthenticateError()
-                }
-            }
+            guard state.pinState.currentPin.count < 5 else { return }
+            reducer.send(.pinInput(code: code))
         }
     }
     
-    private func showAuthenticateError() async throws {
-        isFailureAuth = true
-        shakeOffset = 7
-        try await Task.sleep(nanoseconds: 10000)
-        shakeOffset = -15
-        try await Task.sleep(nanoseconds: 15000)
-        shakeOffset = 0
-        pincode.removeAll()
+    func color(
+        for index: Int
+    ) -> Color {
+        if isFailureAuth {
+            return PinPadConstants.errorCodeColor
+        }
+        
+        let isFilled = (0..<state.pinState.currentPin.count).contains(index)
+        
+        if isSuccessAuth && isFilled {
+            return PinPadConstants.highlightCodeColor.opacity(isSuccessAuth ? 0.8 : 1)
+        }
+        
+        return isFilled
+        ? PinPadConstants.highlightCodeColor
+        : PinPadConstants.defaultCodeColor
+    }
+    
+    func showAuthenticateError() async {
+         isFailureAuth = true
+         shakeOffset = 7
+         try? await Task.sleep(nanoseconds: 100_000_000)
+         shakeOffset = -15
+         try? await Task.sleep(nanoseconds: 150_000_000)
+         shakeOffset = 0
+     }
+    
+    func successOffset(for index: Int) -> CGFloat {
+        guard isSuccessAuth else { return 0 }
+        
+        let isFilled = (0..<state.pinState.currentPin.count).contains(index)
+        guard isFilled else { return 0 }
+        
+        let centerIndex = 2
+        let distanceFromCenter = CGFloat(index - centerIndex)
+
+        return successOffset * distanceFromCenter * 3
+    }
+
+    func showSuccessAnimation() async {
+        isSuccessAuth = true
+
+        withAnimation(.easeInOut(duration: 0.3)) {
+            successScale = 1.4
+        }
+        
+        try? await Task.sleep(nanoseconds: 300_000_000)
+
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+            successScale = 0.8
+            successOffset = 5
+        }
+        
+        try? await Task.sleep(nanoseconds: 400_000_000)
+
+        withAnimation(.easeInOut(duration: 0.4)) {
+            successScale = 1.2
+            successOffset = 8
+        }
+        
+        try? await Task.sleep(nanoseconds: 350_000_000)
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            successScale = 1.0
+            successOffset = 0
+        }
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        isSuccessAuth = false
     }
 }

@@ -22,6 +22,7 @@ public protocol SecurityProtocol: AnyObject {
     func isPasswordCorrect(_ password: String) -> Bool
     func removeIndentity() throws
     func biometricAuth(with prompt: String, completion: @escaping BiometryCompilationHandler)
+    func biometricAuthAsync(with prompt: String) async throws -> Bool
 }
 
 public class Security: NSObject {
@@ -96,6 +97,20 @@ extension Security: SecurityProtocol {
                     }
                 }
                 completion(success, error)
+            }
+        }
+    }
+    
+    public func biometricAuthAsync(
+        with prompt: String
+    ) async throws -> Bool {
+        return try await withCheckedThrowingContinuation { continuation in
+            biometricAuth(with: prompt) { success, error in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: success)
+                }
             }
         }
     }
