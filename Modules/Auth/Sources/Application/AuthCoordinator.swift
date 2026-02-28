@@ -48,9 +48,7 @@ extension AuthCoordinator: RouterViewFactory {
     public func view(for route: AuthRoute) -> some View {
         switch route {
         case .pinpad:
-            let worker = AutchWorker()
-            let viewModel = PinpadViewModel(worker: worker, coordinator: self)
-            PinpadView(viewModel: viewModel)
+            PinPadAssembly.build(to: self)
         case .loader:
             Loader()
         default:

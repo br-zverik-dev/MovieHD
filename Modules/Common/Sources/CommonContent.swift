@@ -56,6 +56,18 @@ open class CommonContent {
         bundle: bundle,
         comment: "Auth -> PinpadViewModel -> errorMessage"
     )
+    
+    public static let loadingMessage = NSLocalizedString(
+        "Проверка...",
+        bundle: bundle,
+        comment: "Auth -> PinpadViewModel -> codeTitle"
+    )
+    
+    public static let successMessage = NSLocalizedString(
+        "Успешно!",
+        bundle: bundle,
+        comment: "Auth -> PinpadViewModel -> codeTitle"
+    )
 }
 
 extension String {
